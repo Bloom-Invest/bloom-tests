@@ -38,7 +38,7 @@ test("Watchlist displays stocks and supports adding via bookmark", async ({ page
 
     // Verify the stock detail page has loaded with chart and key UI elements
     await aiAssert(page, 
-      'The AAPL stock detail page shows a price chart with time range selectors (1D, 1W, 1M, etc.) and a bottom navigation bar.',
+      'The AAPL stock detail page shows a price chart with time range selectors (1D, 1W, 1M, etc.) and a Trade button.',
       { timeout: 60000 }
     );
   });
