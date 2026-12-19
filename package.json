@@ -1,9 +1,10 @@
 {
   "name": "bloom-tests",
   "version": "1.0.0",
-  "description": "E2E tests for Bloom (Playwright + in-house Grok vision assertions)",
+  "description": "E2E tests for Bloom (Playwright + in-house proxy vision assertions)",
   "scripts": {
     "test": "playwright test --project all-tests",
+    "test:vision": "playwright test --config offline --workers=1",
     "test:headed": "playwright test --project all-tests --headed",
     "test:one": "playwright test --project all-tests --grep",
     "report": "playwright show-report"

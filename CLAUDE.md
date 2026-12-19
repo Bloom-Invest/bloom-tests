@@ -1,48 +1,7 @@
 # bloom-tests
 
-E2E test suite for the [Bloom](https://bloom.onrender.com) investing app using Playwright + [Stably AI](https://stably.ai).
-
-## Quick Start
-
-```bash
-npm install
-source ~/.hermes/.env  # STABLY_API_KEY, STABLY_PROJECT_ID
-
-# Run all tests
-STABLY_API_KEY=$STABLY_API_KEY STABLY_PROJECT_ID=$STABLY_PROJECT_ID \
-  BASE_URL=https://bloom.onrender.com \
-  ./node_modules/.bin/stably test --project all-tests
-
-# Run a single test
-./node_modules/.bin/stably test --grep "Test chat" --project all-tests
-
-# View a run
-./node_modules/.bin/stably runs view <runId>
-
-# Auto-fix failures (runs in background, 10-120 min)
-./node_modules/.bin/stably fix <runId>
-```
-
-## Project Structure
-
-```
-tests/
-  all-tests/          ← 26 spec files, one per feature area
-  helpers/
-    aiAssertSafe.ts   ← Wraps aiAssert with infra-error fallback
-    dismissFeedbackModal.ts ← Dismisses Bloom feedback modals (see pitfalls)
-  knowledge.md        ← 178 items of app behavior learned from test runs
-playwright.config.ts  ← Two projects: "chromium" (excludes all-tests) and "all-tests"
-playwright.global-setup.ts ← Warms Render cold-start before tests run
-```
-
-## Environment Variables
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `STABLY_API_KEY` | Yes | Stably API key |
-| `STABLY_PROJECT_ID` | Yes | Stably project ID |
-| `BASE_URL` | No | App URL (default: `https://bloom.onrender.com`) |
+See [AGENTS.md](AGENTS.md#quick-start) for Playwright setup, the required
+`QA_PROXY_API_KEY` and [vision assertion rules](README.md#vision-checks-and-ai-keys).
 
 ## Bloom UI Pitfalls
 
@@ -99,21 +58,17 @@ The Bloom API returns `name: ""` for some stocks (including AAPL). Bookmark butt
 
 Live search in headless runs can return unexpected results or hang. Prefer navigating directly from collection rows or known URLs instead of relying on search input.
 
-### 9. Stably Dashboard URLs Require Auth
-
-`app.stably.ai` URLs return a login page when fetched. Use `stably runs view <runId>` via CLI to inspect results.
-
-### 10. Chronic Timeout Tests
+### 9. Chronic Timeout Tests
 
 These tests consistently time out even on a healthy app (as of May 2026): error-handling, symbol-page-deep-content, display-stock-news-financials, stock-chart-interactions, watchlist, different-asset-types, portfolio add/edit/delete. Check known-flaky tests first before blaming the app.
 
 ## Diagnosing Failures: App vs Test
 
-Before running `stably fix`, check if the app itself was degraded:
+Before editing a test, check if the app itself was degraded:
 
 1. Check Render deploys and Sentry for errors during the run window
 2. Re-run the failing tests on a healthy app
-3. If the same tests fail on both, it's a test issue; run `stably fix`
+3. If the same tests fail on both, inspect the Playwright trace
 4. If they only fail during degradation, the tests are fine
 
 ## Writing New Tests
