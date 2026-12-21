@@ -1,6 +1,6 @@
 # bloom-tests
 
-E2E tests for Bloom — Playwright with in-house vision assertions (`openai/gpt-6-luna` via the Bloom proxy, falling back to OpenRouter).
+E2E tests for Bloom — Playwright with in-house vision assertions via the Bloom proxy.
 
 ## What changed (de-Stably)
 
@@ -9,7 +9,7 @@ which billed a per-call LLM markup. That's gone. Now:
 
 - Runner is vanilla `@playwright/test` (`playwright test`).
 - Visual assertions go through `tests/helpers/aiAssert.ts`, which screenshots the page and
-  asks `openai/gpt-6-luna` for a `{ pass, reason }` verdict (see "Vision checks and AI keys").
+  asks the vision model for a `{ pass, reason }` verdict (see "Vision checks and AI keys").
 - `agent.act` typing was replaced with deterministic `locator.fill()`.
 - `aiAssertSafe()` still exists (same signature) and now delegates to `aiAssert`.
 
@@ -22,37 +22,26 @@ npx playwright install chromium
 
 Set environment variables:
 ```bash
-export OPENROUTER_API_KEY="your_openrouter_key"   # or QA_PROXY_API_KEY; see below
+export QA_PROXY_API_KEY="<your Bloom proxy key>"
 export BASE_URL="https://bloom.onrender.com"       # default; override for staging
-# Optional: export VISION_MODEL="openai/gpt-6-luna"
 ```
 
 ## Vision checks and AI keys
 
-`aiAssert()` (`tests/helpers/aiAssert.ts`) screenshots the page and asks `openai/gpt-6-luna`
-for a `{ pass, reason }` verdict. Override the model with `VISION_MODEL`.
+Each screenshot starts with `muse-ember-1.1` at `https://proxy.getbloom.app/muse/v1/responses`.
+On a transport or provider failure, the same screenshot and prompt go to
+`gpt-6.1-terra` at `https://proxy.getbloom.app/v1/responses`. Both requests use
+`x-proxy-api-key` from `QA_PROXY_API_KEY`, `stream: true` and `store: false`.
 
-It tries two providers in order:
+Fallback covers network failures, timeouts, interrupted streams, HTTP 401/402/403
+(including client restrictions), 408, 429, 5xx and HTTP 400 for unsupported image input.
+Other bad requests, missing credentials, malformed verdicts and exhausted retries fail the check.
+A structural check cannot substitute for a screenshot verdict, including in `aiAssertSafe`.
 
-1. **Bloom proxy**, only when `QA_PROXY_API_KEY` is set. Calls `QA_PROXY_BASE_URL`
-   (default `https://proxy.getbloom.app/v1`) `/responses` with `stream: true, store: false`.
-2. **OpenRouter** chat/completions with `OPENROUTER_API_KEY` (CI fills it from the
-   `OPENROUTER_API_KEY` secret).
-
-Fallback rules: the proxy falls back to OpenRouter on a network error/timeout or HTTP
-401, 402, 403, 408, 429 or 5xx. Any other 4xx fails the call. Without `QA_PROXY_API_KEY`
-only OpenRouter is used. At least one of the two keys must be set.
-
-If every provider tried fails: 5xx/429/network errors are retried, then `aiAssertSafe()`
-soft-passes them. 401/402/403 (dead key or no credits) **soft-pass** the assertion: the test
-stays green but the report gets an `aiAssert-vision-unavailable` annotation. If every visual
-check suddenly "passes" with `HTTP 402 ... Insufficient credits` in that annotation, the
-OpenRouter key is out of money: top it up or set `QA_PROXY_API_KEY`. A real `pass:false`
-verdict always fails the test.
-
-Running locally: on Eric's Mac the proxy runs at `http://127.0.0.1:18802/v1` and needs no
-real key, so `QA_PROXY_BASE_URL=http://127.0.0.1:18802/v1 QA_PROXY_API_KEY=local`.
-Anywhere else, `export OPENROUTER_API_KEY=...`.
+A completed `pass: false` ends judgment of that frame. To allow late rendering,
+Playwright can take a fresh screenshot after two seconds and start again with Ember.
+Capture, requests and retries share the assertion deadline (60 seconds by default).
+Ember gets at most half the remaining time to leave room for fallback.
 
 ## Running tests
 
@@ -86,5 +75,5 @@ Every AI call costs money and adds latency.
 
 ## CI
 
-CI reads the `QA_PROXY_API_KEY` secret (Bloom proxy, tried first) and the `OPENROUTER_API_KEY`
-secret (the fallback).
+CI runs `npm run test:vision` with mocked fetch and no app setup before the real
+Playwright suite. Only the E2E step reads the existing `QA_PROXY_API_KEY` secret.
