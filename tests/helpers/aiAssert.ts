@@ -116,7 +116,8 @@ async function callProxy(
     model: route.model,
     stream: true,
     store: false,
-    max_output_tokens: 500,
+    // Includes thinking. Ember can spend over 1,500 tokens before it answers.
+    max_output_tokens: 4000,
     input: [
       {
         role: 'user',
