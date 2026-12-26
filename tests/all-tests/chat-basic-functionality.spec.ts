@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { aiAssertSafe } from '../helpers/aiAssertSafe';
+import { aiAssert } from '../helpers/aiAssert';
 
 /**
  * Test: Chat basic functionality
@@ -43,32 +43,11 @@ test("Chat page allows sending messages and receiving AI responses", async ({ pa
     await processingIndicator.waitFor({ state: 'hidden', timeout: 180000 });
 
     // Use aiAssert to verify the AI actually responded with meaningful content.
-    // Falls back to a structural check if the Stably AI service is unreachable —
-    // we won't catch off-topic replies in that window, but we still confirm the
-    // chat round-trip completed (i.e. the chat itself isn't broken).
-    await aiAssertSafe(
+    await aiAssert(
       page,
       'The chat shows an AI-generated response with investing-related content (not just the original question or loading state).',
       {
         timeout: 60000,
-        // Fallback: at least one assistant-side bubble rendered with non-trivial text
-        // (>= 80 chars rules out empty / "..." / loading states).
-        fallback: async () => {
-          const responseLength = await page
-            .locator('[data-testid="chat-message"], article, [role="article"], [data-role="assistant"]')
-            .last()
-            .innerText()
-            .catch(() => '');
-          if (responseLength.trim().length >= 80) return true;
-          // Generic last-resort: any meaningful sentence on the page that isn't
-          // the suggested-question buttons.
-          try {
-            await page.getByText(/\S{40,}/).first().waitFor({ state: 'visible', timeout: 5000 });
-            return true;
-          } catch {
-            return false;
-          }
-        },
       },
     );
   });

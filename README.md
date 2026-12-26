@@ -11,7 +11,6 @@ which billed a per-call LLM markup. That's gone. Now:
 - Visual assertions go through `tests/helpers/aiAssert.ts`, which screenshots the page and
   asks the vision model for a `{ pass, reason }` verdict (see "Vision checks and AI keys").
 - `agent.act` typing was replaced with deterministic `locator.fill()`.
-- `aiAssertSafe()` still exists (same signature) and now delegates to `aiAssert`.
 
 ## Setup
 
@@ -36,7 +35,7 @@ On a transport or provider failure, the same screenshot and prompt go to
 Fallback covers network failures, timeouts, interrupted streams, HTTP 401/402/403
 (including client restrictions), 408, 429, 5xx and HTTP 400 for unsupported image input.
 Other bad requests, missing credentials, malformed verdicts and exhausted retries fail the check.
-A structural check cannot substitute for a screenshot verdict, including in `aiAssertSafe`.
+A structural check cannot substitute for a screenshot verdict.
 
 A completed `pass: false` ends judgment of that frame. To allow late rendering,
 Playwright can take a fresh screenshot after two seconds and start again with Ember.

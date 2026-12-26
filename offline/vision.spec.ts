@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 import { aiAssert, callVision } from '../tests/helpers/aiAssert';
-import { aiAssertSafe } from '../tests/helpers/aiAssertSafe';
 
 const ember = 'https://proxy.getbloom.app/muse/v1/responses';
 const terra = 'https://proxy.getbloom.app/v1/responses';
@@ -104,9 +103,9 @@ test('negative verdicts poll fresh screenshots starting at Ember', async () => {
   expect(images[2]).not.toBe(images[3]);
 });
 
-test('legacy wrapper cannot soften failures or expose provider diagnostics', async () => {
+test('visual assertion rejects negative verdicts and sanitizes provider failures', async () => {
   const page = { screenshot: async () => Buffer.from('png') } as Page;
-  const assert = () => aiAssertSafe(page, 'chart', { timeout: 1000, fallback: async () => true });
+  const assert = () => aiAssert(page, 'chart', { timeout: 1000 });
   replies.push(fail(), new Error('mock-key'), new Response('mock-key', { status: 503 }));
   await expect(assert()).rejects.toThrow('absent');
   await expect(assert()).rejects.toThrow(/^gpt-6.1-terra HTTP 503$/);

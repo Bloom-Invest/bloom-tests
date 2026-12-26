@@ -42,7 +42,7 @@ Operate with a skeptical, evidence-driven mindset. Verify every claim against th
 **End every review with one line:** `N P0, M P1, K P2, J P3 — top issue: <one sentence>`. Zero P0/P1/P2 → "No blocking issues."
 <!-- CODEX-ONLY:END -->
 
-E2E test suite for the [Bloom](https://bloom.onrender.com) investing app using Playwright with in-house vision assertions via the Bloom proxy. Visual checks go through `tests/helpers/aiAssert.ts`; it screenshots the page and returns a `{pass,reason}` verdict. `aiAssertSafe()` delegates to it.
+E2E test suite for the [Bloom](https://bloom.onrender.com) investing app using Playwright with in-house vision assertions via the Bloom proxy. Visual checks go through `tests/helpers/aiAssert.ts`; it screenshots the page and returns a `{pass,reason}` verdict.
 
 ## Quick Start
 
@@ -67,7 +67,6 @@ npx playwright show-report
 tests/
   all-tests/          ← 26 spec files, one per feature area
   helpers/
-    aiAssertSafe.ts   ← Delegates to aiAssert (kept for back-compat)
     aiAssert.ts       ← Screenshot -> Bloom proxy -> {pass,reason} verdict
     dismissFeedbackModal.ts ← Dismisses Bloom feedback modals (see pitfalls)
   knowledge.md        ← 178 items of app behavior learned from test runs
